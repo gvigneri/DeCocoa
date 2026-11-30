@@ -50,7 +50,7 @@ def navigation(data, current, prefix, url, link):
                        '}}" width="' + str(item['width']) + '" height="' + str(item['height']) +
                        '" alt="" loading="lazy"></span></div>')
         panel_class = 'submenu image-submenu' + (' category-submenu' if category_menu else ' feature-submenu' if feature else ' segment-submenu')
-        panel = ('<div class="' + panel_class + '" id="' + menu_id + '" hidden>' + feature +
-                 '<ul class="submenu-grid">' + ''.join(entries) + '</ul></div>')
+        panel = ('<div class="' + panel_class + '" id="' + menu_id + '" hidden><div class="submenu-content">' + feature +
+                 '<ul class="submenu-grid">' + ''.join(entries) + '</ul></div></div>')
         parts.append('<div class="nav-dropdown"><div class="nav-row">' + main + toggle + '</div>' + panel + '</div>')
     return ''.join(parts)

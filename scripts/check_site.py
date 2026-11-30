@@ -32,30 +32,22 @@ class Scan(HTMLParser):
     def handle_data(self,text):self.text.append(text)
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 class HeadingScan(HTMLParser):
-    """Inspect heading names and paired-label structure, independent of CSS."""
+    """Inspect semantic heading names and reject retired eyebrow markup."""
     def __init__(self):
         super().__init__();self.current=None;self.headings=[];self.errors=[]
     def handle_starttag(self,tag,items):
-        attrs=dict(items);classes=attrs.get('class','').split()
+        attrs=dict(items)
+        if 'eyebrow' in attrs.get('class','').split():
+            self.errors.append('eyebrow remains')
         if re.fullmatch('h[1-6]',tag):
             if self.current:self.errors.append('nested heading')
-            self.current={'rank':tag,'id':attrs.get('id'),'paired':'section-title' in classes,'parts':[],'text':[]}
+            self.current={'rank':tag,'id':attrs.get('id'),'text':[]}
             self.headings.append(self.current)
-        for role in ('eyebrow','heading-title'):
-            if role in classes:
-                # A page whose label and title match uses one plain semantic
-                # H1 in the shared hero, without a duplicated eyebrow label.
-                if role=='heading-title' and tag=='h1' and self.current and not self.current['paired']:
-                    continue
-                if tag!='span' or not self.current or self.current['rank'] not in ('h1','h2') or not self.current['paired']:
-                    self.errors.append('unpaired '+role)
-                else:self.current['parts'].append(role)
         if tag=='br' and self.current:self.current['text'].append(' ')
     def handle_data(self,value):
         if self.current:self.current['text'].append(value)
     def handle_endtag(self,tag):
         if self.current and tag==self.current['rank']:
-            if self.current['paired'] and self.current['parts']!=['eyebrow','heading-title']:self.errors.append('invalid heading label/title structure')
             if not ''.join(self.current['text']).strip():self.errors.append('empty heading name')
             self.current=None
 def target(ref,path):
@@ -73,8 +65,9 @@ def run():
         name=path.relative_to(ROOT).as_posix();html=path.read_text(encoding='utf-8')
         headings=HeadingScan();headings.feed(html)
         if headings.errors:errors.append([name,'heading semantics',headings.errors])
-        paired=re.findall(r'<h[12]\b[^>]*class="section-title"[^>]*>(.*?)</h[12]>',html,re.S)
-        if any(not re.search(r'</span>\s+<span class="heading-title">',heading) for heading in paired):errors.append([name,'missing accessible heading-name separator'])
+        for tag,attrs in scan.tags:
+            for label_id in attrs.get('aria-labelledby','').split():
+                if label_id not in scan.ids:errors.append([name,'missing accessible label',label_id])
         duplicates=[i for i,n in collections.Counter(scan.ids).items() if n>1]
         if duplicates:errors.append([name,'duplicate IDs',duplicates])
         def count(t):return sum(tag==t for tag,a in scan.tags)
@@ -113,7 +106,7 @@ def run():
                 links+=1
                 if not dest.exists():errors.append([name,'missing resource',ref])
                 elif fragment and dest in pages and fragment not in pages[dest].ids:errors.append([name,'missing fragment',ref])
-        details.append({'route':PAGE_ROUTES[path],'file':name,'title':title,'ids':len(scan.ids),'headers_match':collections.Counter(scan.nav_links['original'])==collections.Counter(scan.nav_links['scroll']),'main':count('main'),'h1':count('h1'),'footer':count('footer'),'scripts':len(scripts),'paired_headings':len(paired),'heading_ranks':dict(collections.Counter(h['rank'] for h in headings.headings))})
+        details.append({'route':PAGE_ROUTES[path],'file':name,'title':title,'ids':len(scan.ids),'headers_match':collections.Counter(scan.nav_links['original'])==collections.Counter(scan.nav_links['scroll']),'main':count('main'),'h1':count('h1'),'footer':count('footer'),'scripts':len(scripts),'heading_ranks':dict(collections.Counter(h['rank'] for h in headings.headings))})
     if len(titles)!=len(set(titles)):errors.append(['duplicate page titles'])
     content=apply_content(json.loads((SITE/'site-content.json').read_text(encoding='utf-8')))
     content['navigation']=load_navigation(SITE)

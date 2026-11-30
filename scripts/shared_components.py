@@ -1,5 +1,6 @@
 """Small presentation primitives for the existing standard-library site builder."""
 from html import escape
+import hashlib
 
 
 def paragraphs(values, cls=''):
@@ -15,13 +16,25 @@ def image(data, cls='card page-photo', eager=False):
     return '<figure class="'+cls+'">'+img+'</figure>'
 
 
+def hero_category_media(categories, route):
+    """Pick one approved category artwork reproducibly for each public route."""
+    if not categories:
+        raise ValueError('Hero artwork requires approved chocolate categories.')
+    canonical='/' + route.strip('/')
+    if not canonical.endswith('.html'):
+        canonical=canonical.rstrip('/') + '/'
+    digest=hashlib.sha256(canonical.encode('utf-8')).digest()
+    selected=categories[int.from_bytes(digest[:8], 'big') % len(categories)]
+    return image(selected, 'page-hero-media card category-hero-media', True)
+
+
 def hero(read, label, heading, body=(), media=None, actions='', home=False, notice=''):
     heading_id = 'hero-title' if home else 'page-title'
     title = ('Crafted.<br><strong>To delight.</strong>' if home else escape(heading))
     # All Orange hero banners use a single heading without an eyebrow.
     title_html = '<h1 id="'+heading_id+'" class="heading-title">'+title+'</h1>'
     if media is None:
-        media = image({'asset':'logos/decocoa-brandmark.svg','width':1309,'height':1512,'alt':'DeCocoa brandmark'}, 'page-hero-media brandmark-media', True)
+        raise ValueError('Every Orange hero requires one approved category image.')
     copy=('<h2 class="hero-notice">'+escape(notice)+'</h2>' if notice else '')+paragraphs(body)
     values = {'variant':'hero--orange hero--bark' if home else 'hero--orange hero--page', 'id':'home' if home else 'page-hero', 'heading-id':heading_id, 'heading':title_html, 'copy':copy, 'actions':'<div class="hero-actions">'+actions+'</div>' if actions else '', 'media':media}
     html = read('partials/hero.html')

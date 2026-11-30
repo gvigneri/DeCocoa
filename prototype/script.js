@@ -37,7 +37,9 @@
       latched:false,pointerInside:false,hoverSuppressed:false,hoverTimer:null
     })).filter(d=>d.toggle && d.panel)
   })).filter(c=>c.toggle && c.nav);
+  contexts.forEach(c=>c.dropdowns.forEach(d=>d.context=c));
   const syncHeaderMetrics = () => {
+    document.documentElement.style.setProperty('--viewport-width',`${document.documentElement.clientWidth}px`);
     const originalHeight=original?.getBoundingClientRect().height || 0;
     const menuHeight=original?.querySelector('.menu-toggle')?.getBoundingClientRect().height || 0;
     original?.style.setProperty('--phone-header-top-height',`${Math.max(0,originalHeight-menuHeight)}px`);
@@ -45,6 +47,7 @@
       c.header.style.setProperty('--header-height',`${c.header.offsetHeight}px`);
       const bottom=Math.max(0,c.header.getBoundingClientRect().bottom);
       c.header.style.setProperty('--drawer-height',`${Math.max(0,innerHeight-bottom)}px`);
+      if(c.header===sticky)c.header.style.setProperty('--scroll-drawer-height',`${c.nav.offsetHeight}px`);
     });
     document.documentElement.style.setProperty('--sticky-height',`${phone.matches?menuHeight:(sticky?.offsetHeight || 0)}px`);
     document.documentElement.style.setProperty('--original-header-height',`${originalHeight}px`);
@@ -57,53 +60,119 @@
   addEventListener('resize',syncHeaderMetrics);
   sticky?.addEventListener('transitionend',event=>{if(event.target===sticky)syncHeaderMetrics();});
   const openMenu=c=>c.nav.classList.contains('is-open') && !c.menuClosing;
-  const phoneAnimationAllowed=()=>phone.matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionAllowed=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const drawerAnimationAllowed=c=>motionAllowed() && (phone.matches || (c?.header===sticky && !desktopSubmenu(c)));
+  const desktopSubmenu=c=>getComputedStyle(c.toggle).display==='none';
+  const submenuAnimationAllowed=d=>motionAllowed() && (phone.matches || desktopSubmenu(d.context));
+  const scrollDrawer=c=>c.header===sticky && !phone.matches && !desktopSubmenu(c);
+  const scrollRevealClosed=()=>{
+    const progress=parseFloat(getComputedStyle(sticky).getPropertyValue?.('--scroll-menu-reveal'));
+    return !Number.isFinite(progress) || progress<=.00001;
+  };
+  const waitForScrollExit=(c,stillClosing,finish)=>{
+    if(scrollRevealClosed()){finish();return null;}
+    // A missed event must settle the physical edge before removing its panel.
+    return setTimeout(()=>{
+      if(!stillClosing())return;
+      if(!scrollRevealClosed()){
+        c.header.classList.add('is-scroll-exit-static');
+        scrollRevealClosed(); // Flush transition cancellation at the CSS endpoint.
+        c.header.classList.remove('is-scroll-exit-static');
+      }
+      if(stillClosing() && scrollRevealClosed())finish();
+    },600);
+  };
   const syncMenuToggle=(c,open)=>{c.toggle.setAttribute('aria-expanded',String(open));c.toggle.textContent=phone.matches && open?'Close':'Menu';};
   const updateScrollLock=()=>{const open=contexts.some(c=>openMenu(c) || c.menuClosing);body.style.overflow=open?'hidden':'';body.classList.toggle('menu-open',open);};
+  // Only one desktop panel is visible at a time. A switch waits for the
+  // outgoing panel, while reopening that same panel reverses its transition.
+  const openPendingSub=c=>{
+    const pending=c.pendingSub;
+    if(!pending || c.dropdowns.some(d=>!d.panel.hidden))return;
+    c.pendingSub=null;
+    showSub(c,pending.d,pending.latch,pending.enter && document.activeElement===pending.focusOrigin);
+  };
   const finishSub=d=>{
     clearTimeout(d.closeTimer);d.closing=false;d.panel.hidden=true;
     d.panel.classList.remove('is-closing');d.panel.inert=false;d.panel.removeAttribute('aria-hidden');
+    openPendingSub(d.context);syncHeaderMetrics();
   };
-  const closeSub=(d,focus=false,suppressHover=false,animate=phoneAnimationAllowed())=>{
+  const closeSub=(d,focus=false,suppressHover=false,animate=submenuAnimationAllowed(d))=>{
+    if(d.context.pendingSub?.d===d)d.context.pendingSub=null;
     const returnFocus=focus || d.panel.contains(document.activeElement);
     clearTimeout(d.hoverTimer);d.latched=false;
     if(suppressHover)d.hoverSuppressed=true;
     d.toggle.setAttribute('aria-expanded','false');d.dropdown.classList.remove('is-open');
     if(returnFocus)d.toggle.focus();
-    if(d.closing && animate)return;
+    if(d.closing && animate){
+      if(scrollDrawer(d.context) && d.context.menuClosing)clearTimeout(d.closeTimer);
+      return;
+    }
     if(!animate || d.panel.hidden){finishSub(d);return;}
     d.closing=true;d.panel.inert=true;d.panel.setAttribute('aria-hidden','true');
-    d.panel.classList.add('is-closing');d.closeTimer=setTimeout(()=>finishSub(d),180);
+    d.panel.classList.add('is-closing');
+    if(scrollDrawer(d.context) && d.context.menuClosing){clearTimeout(d.closeTimer);return;}
+    d.closeTimer=d.context.header===sticky && desktopSubmenu(d.context)
+      ?waitForScrollExit(d.context,()=>d.closing,()=>finishSub(d))
+      :setTimeout(()=>finishSub(d),desktopSubmenu(d.context)?220:180);
   };
-  const showSub=(c,d,latch=false)=>{
+  const showSub=(c,d,latch=false,enter=false)=>{
     // Pointer hover never hides a sibling that currently holds keyboard focus.
     if(!latch && c.dropdowns.some(other=>other!==d && other.panel.contains(document.activeElement)))return;
-    c.dropdowns.filter(other=>other!==d).forEach(other=>closeSub(other,false,other.pointerInside));
+    c.pendingSub=null;
+    const siblings=c.dropdowns.filter(other=>other!==d);
+    if(desktopSubmenu(c) && motionAllowed() && siblings.some(other=>!other.panel.hidden)){
+      c.pendingSub={d,latch,enter,focusOrigin:document.activeElement};
+      siblings.forEach(other=>closeSub(other,false,other.pointerInside));
+      return;
+    }
+    siblings.forEach(other=>closeSub(other,false,other.pointerInside));
     clearTimeout(d.hoverTimer);clearTimeout(d.closeTimer);d.closing=false;
     d.panel.classList.remove('is-closing');d.panel.inert=false;d.panel.removeAttribute('aria-hidden');
     if(latch){d.latched=true;d.hoverSuppressed=false;}
     d.toggle.classList.remove('pointer-collapsed');
     d.panel.hidden=false;d.toggle.setAttribute('aria-expanded','true');d.dropdown.classList.add('is-open');
+    if(enter)d.panel.querySelector('a')?.focus();
+    syncHeaderMetrics();
   };
   const finishMenu=c=>{
+    c.pendingSub=null;
     clearTimeout(c.closeTimer);c.menuClosing=false;
     c.nav.classList.remove('is-open','is-closing');c.nav.inert=false;c.nav.removeAttribute('aria-hidden');
     c.dropdowns.forEach(finishSub);updateScrollLock();
   };
-  const closeMenu=(c,focus=false,animate=phoneAnimationAllowed())=>{
+  const closeMenu=(c,focus=false,animate=drawerAnimationAllowed(c))=>{
     if(!c)return;
+    c.pendingSub=null;
     const returnFocus=focus || c.nav.contains(document.activeElement);
     syncMenuToggle(c,false);
     if(returnFocus && c.toggle.getClientRects().length)c.toggle.focus();
     if(c.menuClosing && animate)return;
     const wasOpen=openMenu(c);
+    if(animate && wasOpen && scrollDrawer(c)){
+      syncHeaderMetrics();
+      c.menuClosing=true;c.nav.inert=true;c.nav.setAttribute('aria-hidden','true');
+      c.nav.classList.add('is-closing');
+      c.dropdowns.forEach(d=>closeSub(d,false,false,true));
+      updateScrollLock();
+      c.closeTimer=waitForScrollExit(c,()=>c.menuClosing,()=>finishMenu(c));
+      return;
+    }
     c.dropdowns.forEach(d=>closeSub(d,false,false,animate));
     if(!animate || !wasOpen){finishMenu(c);return;}
     c.menuClosing=true;c.nav.inert=true;c.nav.setAttribute('aria-hidden','true');
     c.nav.classList.add('is-closing');updateScrollLock();
     c.closeTimer=setTimeout(()=>finishMenu(c),240);
   };
+  sticky?.addEventListener('transitionend',event=>{
+    if(event.target!==sticky || event.propertyName!=='--scroll-menu-reveal' || !scrollRevealClosed())return;
+    const c=contexts.find(context=>context.header===sticky);
+    if(!c)return;
+    if(c.menuClosing)finishMenu(c);
+    else if(desktopSubmenu(c))c.dropdowns.filter(d=>d.closing).forEach(finishSub);
+  });
   const showMenu=c=>{
+    c.pendingSub=null;
     clearTimeout(c.closeTimer);c.menuClosing=false;c.nav.classList.remove('is-closing');
     c.dropdowns.filter(d=>d.closing).forEach(finishSub);
     c.nav.inert=false;c.nav.removeAttribute('aria-hidden');c.nav.classList.add('is-open');
@@ -118,14 +187,15 @@
     });
     c.dropdowns.forEach(d=>{
       d.toggle.addEventListener('click',event=>{
-        if(d.panel.hidden || d.closing || !d.latched)showSub(c,d,true);
+        if(c.pendingSub?.d===d)closeSub(d,false,true);
+        else if(d.panel.hidden || d.closing || !d.latched)showSub(c,d,true);
         else {closeSub(d,false,true);if(phone.matches && event.detail>0)d.toggle.classList.add('pointer-collapsed');}
       });
       d.toggle.addEventListener('keydown',event=>{
-        if(event.key==='ArrowDown'){event.preventDefault();showSub(c,d,true);d.panel.querySelector('a')?.focus();}
+        if(event.key==='ArrowDown'){event.preventDefault();showSub(c,d,true,true);}
       });
       d.parent?.addEventListener('keydown',event=>{
-        if(event.key==='ArrowDown'){event.preventDefault();showSub(c,d,true);d.panel.querySelector('a')?.focus();}
+        if(event.key==='ArrowDown'){event.preventDefault();showSub(c,d,true,true);}
       });
       const hoverPointer=event=>getComputedStyle(c.toggle).display==='none' && event.pointerType!=='touch' && matchMedia('(hover: hover)').matches;
       d.dropdown.addEventListener('pointerenter',event=>{
@@ -136,6 +206,7 @@
       d.dropdown.addEventListener('pointerleave',event=>{
         if(!hoverPointer(event))return;
         d.pointerInside=false;d.hoverSuppressed=false;clearTimeout(d.hoverTimer);
+        if(c.pendingSub?.d===d && !c.pendingSub.latch)c.pendingSub=null;
         d.hoverTimer=setTimeout(()=>{
           if(!d.pointerInside && !d.latched && !d.dropdown.contains(document.activeElement))closeSub(d);
         },160);
@@ -152,9 +223,10 @@
   });
   document.addEventListener('keydown',event=>{
     contexts.forEach(c=>c.dropdowns.forEach(d=>d.toggle.classList.remove('pointer-collapsed')));
-    const c=contexts.find(c=>c.header.contains(document.activeElement)) || contexts.find(openMenu) || contexts.find(c=>c.dropdowns.some(d=>!d.panel.hidden && !d.closing));
+    const c=contexts.find(c=>c.header.contains(document.activeElement)) || contexts.find(openMenu) || contexts.find(c=>c.pendingSub || c.dropdowns.some(d=>!d.panel.hidden && !d.closing));
     if(!c)return;
     if(event.key==='Escape'){
+      if(c.pendingSub){c.pendingSub=null;event.preventDefault();}
       const d=c.dropdowns.find(d=>!d.panel.hidden && !d.closing);
       if(d){event.preventDefault();closeSub(d,true,true);}
       else if(openMenu(c)){event.preventDefault();closeMenu(c,true);}
@@ -173,6 +245,10 @@
     if(focusedHeader && !document.activeElement.getClientRects().length)(phone.matches?original?.querySelector('.menu-toggle'):original?.querySelector('.brand'))?.focus();
     updateHeaderState();
   };
+  addEventListener('resize',()=>contexts.forEach(c=>{
+    c.pendingSub=null;
+    c.dropdowns.filter(d=>d.closing).forEach(finishSub);
+  }));
   desktop.addEventListener('change',resetNavigation);
   phone.addEventListener('change',resetNavigation);
   matchMedia('(min-width: 1200px)').addEventListener('change',resetNavigation);

@@ -1,5 +1,13 @@
 # DeCocoa site build
 
+November 29 local preview revision. The homepage keeps its three staggered falling chocolate bark pieces and reduced-motion treatment. Interior Orange heroes use the Gifting layout with one chocolate category image selected per route. Use borderless bottom edges on the scrolling header and main submenus. Keep the submenu opening and closing animations and the shadow-free scrolling header.
+
+Primary and secondary buttons fade to Primary Brown with Orange text on hover and keyboard focus. Reduced motion uses the final colors immediately. Desktop H1 titles use 72px Montserrat 500 and H2 section titles use 54px Montserrat 500. Content section H2s use weight 500 and H3s use 700. Headings scale down on smaller screens.
+
+November 29 local preview revision: desktop mega menus in both headers retract upward when dismissed. Closing panels immediately release keyboard and pointer interaction. With reduced motion enabled, the disclosure changes instantly.
+
+November 28 local preview revision: remove eyebrow labels throughout the site. On hover and keyboard focus, all enabled primary and secondary buttons use a rotating rounded fill inspired by the supplied Button 107 example. The chocolate grows from the bottom center over 0.75 seconds and settles to Primary Brown with Primary Orange text. The fill is instant with reduced motion. Hover effects have no box shadow. Desktop mega menus open downward across the viewport with their content centered at the site maximum width.
+
 Latest GitHub authorization, November 15: Guy requested pushing all current revisions to the existing GitHub repository. Publish the checked November 11–15 site through `origin` at `https://github.com/gvigneri/DeCocoa.git`, retaining `main` and the existing GitHub Actions Pages workflow. Include source artwork, provenance and handoff/review records in the repository, outside the published artifact. Preserve the local preview. WordPress, transmitting forms and a booking backend remain deferred.
 
 Latest Experience Center hero notice, November 15: add Coming Soon directly below the dedicated hero h1 and above its three existing introduction paragraphs. Use a compact semantic heading in Primary Brown. Keep the wording of the introduction unchanged and do not restore hero eyebrows elsewhere.

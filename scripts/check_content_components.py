@@ -31,6 +31,7 @@ class Document(HTMLParser):
         self.stack = []
         self.anchors = []
         self.image_links = []
+        self.section_images = {}
         self.scopes = {'__all__': []}
         self.elements = []
         self.feed(html)
@@ -42,6 +43,9 @@ class Document(HTMLParser):
             self.anchors.append(attrs)
         if tag == 'img':
             self.image_links.append((attrs, self.anchors[-1] if self.anchors else None))
+            section_id = next((key for parent, key in reversed(self.stack) if parent == 'section' and key), None)
+            if section_id:
+                self.section_images.setdefault(section_id, []).append(attrs.get('src', ''))
         key = attrs.get('id')
         if key:
             self.scopes.setdefault(key, [])
@@ -133,7 +137,7 @@ def run():
     c03 = blocks['C03'][0].split('\n\n')
     lines(c03[0], '/experience-center/')
     # Homepage Experience now uses its own November 15 summary.
-    lines(c03[1], '/experience-center/', 'museum-virtual-exhibition')
+    lines(c03[1], '/experience-center/', 'museum-virtual-exhibition', skip=('Museum & Virtual Exhibition',))
     lines(c03[2], '/experience-center/', 'tours-and-classes')
     # November 15: Guy removed the comma from the Today story heading.
     lines(blocks['C04'][0].replace('\nToday,\n', '\nToday\n'), '/our-people/', 'our-roots')
@@ -154,7 +158,7 @@ def run():
     lines(c10[2], '/our-craft/', 'sustainability')
     focus = blocks['C04'][0].splitlines()[-1]
     lines(focus, '/our-craft/', 'focus')
-    lines(blocks['C11'][0], '/', 'partners')
+    lines(blocks['C11'][0], '/', 'partners', skip=('Connections & collaboration',))
     lines(blocks['C13'][0], '/our-segments/', 'business-segments')
     # November 15: the process introduction now follows Built for Growth on Partner Brands.
     lines(blocks['C14'][0], '/b2b/', 'process-capabilities')
@@ -179,10 +183,25 @@ def run():
         replacement = '/our-craft/'
         require(any(tag == 'a' and urljoin('/products/', attrs.get('href', '')) == replacement for tag, attrs in docs['/products/'].elements), 'manufacturing compatibility destination ' + category['slug'])
 
-    # Every inventoried public page must expose the same hero base and one H1.
+    catalogue = docs['/snacking/']
+    category_images = {
+        urljoin('/snacking/', src)
+        for section in ('tablet', 'filled', 'covered', 'dipped', 'novelty', 'drink', 'wellness', 'assortment')
+        for src in catalogue.section_images.get(section, [])
+    }
+    hero_images = set()
+    bark_art = json.loads((SITE / 'hero-bark.json').read_text(encoding='utf-8'))['images']
+    bark_sources = ['/assets/' + piece['image'] for piece in bark_art]
     for route, doc in docs.items():
         heroes = [a for tag, a in doc.elements if tag == 'section' and 'hero' in a.get('class', '').split()]
         require(len(heroes) == 1, 'one shared hero ' + route)
+        if len(heroes) == 1:
+            sources = [urljoin(route, src) for src in doc.section_images.get(heroes[0].get('id'), [])]
+            if route == '/':
+                require(sources == bark_sources and len(sources) == 3, 'homepage retains its three bark pieces', sources)
+            else:
+                require(len(sources) == 1 and sources[0] in category_images, 'one category image in hero ' + route, sources)
+                hero_images.update(sources)
         require(sum(tag == 'h1' for tag, _ in doc.elements) == 1, 'one semantic H1 ' + route)
         for main_route in ('/products/', '/our-segments/', '/our-people/', '/our-craft/', '/experience-center/'):
             labels = [a for tag, a in doc.elements if tag == 'a' and 'nav-link' in a.get('class', '').split() and urlsplit(urljoin(route, a.get('href', ''))).path == main_route]
@@ -190,6 +209,7 @@ def run():
         require('—' not in ''.join(doc.scopes['__all__']), 'no em dashes in public content ' + route)
         editable = ' '.join([doc.text('__all__'), *(attrs.get(key, '') for _, attrs in doc.elements for key in ('alt', 'aria-label', 'content', 'title'))])
         require(all(brand == 'DeCocoa' for brand in re.findall(r'\bdecocoa\b', editable, re.I)), 'consistent editable brand spelling ' + route)
+    require(len(hero_images) > 1, 'category artwork varies across heroes')
 
     # Original history is distinct from the five-date family timeline.
     history = json.loads((SITE / 'chocolate-history.json').read_text(encoding='utf-8'))

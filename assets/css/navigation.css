@@ -19,18 +19,19 @@
 .submenu-feature-image{display:flex;align-items:center;justify-content:center;overflow:hidden;width:100%;height:210px}
 .submenu-feature-image img{width:100%;height:100%;object-fit:contain}
 .category-submenu .submenu-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 30px}
-/* Inline menus share the header container so the last trigger cannot overflow. */
+/* Full-width desktop panels retain centered site-width content. */
+.submenu-content{display:contents}
 @media(min-width:1200px){
   .original-header .nav-dropdown{position:static}
-  .original-header .image-submenu{left:var(--gutter);right:var(--gutter);top:calc(100% - 4px);width:auto;padding:28px;max-height:calc(100dvh - var(--header-height,220px) - 16px);overflow:auto;overscroll-behavior:contain}
-  .original-header .image-submenu:not([hidden]){display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,2fr);gap:36px}
-  .original-header .category-submenu:not([hidden]){display:block}
+  .original-header .image-submenu{left:calc((100% - var(--viewport-width,100vw))/2);right:auto;top:calc(100% - 4px);width:var(--viewport-width,100vw);padding:0;border-radius:0;overflow:auto;overscroll-behavior:contain}
+  .original-header .image-submenu:not([hidden]){display:block}
+  .original-header .submenu-content{display:grid;max-width:var(--content);margin-inline:auto;padding:28px var(--gutter);grid-template-columns:minmax(210px,.8fr) minmax(0,2fr);gap:28px}
 }
 @media(min-width:1536px){
   .scroll-header .nav-dropdown{position:static}
-  .scroll-header .image-submenu{left:var(--gutter);right:var(--gutter);top:calc(100% - 4px);width:auto;padding:28px;max-height:calc(100dvh - var(--header-height,112px) - 16px);overflow:auto;overscroll-behavior:contain}
-  .scroll-header .image-submenu:not([hidden]){display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,2fr);gap:36px}
-  .scroll-header .category-submenu:not([hidden]){display:block}
+  .scroll-header .image-submenu{left:calc((100% - var(--viewport-width,100vw))/2);right:auto;top:calc(100% - 4px);width:var(--viewport-width,100vw);padding:0;border-radius:0;overflow:auto;overscroll-behavior:contain}
+  .scroll-header .image-submenu:not([hidden]){display:block}
+  .scroll-header .submenu-content{display:grid;max-width:var(--content);margin-inline:auto;padding:28px var(--gutter);grid-template-columns:minmax(210px,.8fr) minmax(0,2fr);gap:28px}
   :root .scroll-header .nav-parent:hover,:root .scroll-header .nav-parent:focus-visible{color:var(--cream)}
 }
 /* Existing compact drawers keep separate, generously sized link/toggle targets. */
@@ -66,7 +67,6 @@
 @media(hover:hover){.site-header .nav-dropdown:hover>.nav-row::after{transform:scaleX(1)}:root .site-header .nav-dropdown:hover>.nav-row .nav-link{color:var(--orange)}}
 /* Cream keeps Orange menu state visible in both header versions. */
 .scroll-header,.scroll-header .header-shell::before{background:var(--cream)}
-.scroll-header{box-shadow:var(--soft-shadow)}
 .image-submenu .submenu-link{padding:12px 16px;border:0;border-radius:10px;transition:background-color .2s ease,color .2s ease}
 :root .image-submenu .submenu-link,:root .image-submenu .submenu-feature{background-image:none}
 :root .image-submenu .submenu-link:is(:hover,:focus-visible){background-color:rgb(232 121 51 / 10%);background-image:none;color:var(--chocolate)}
@@ -84,7 +84,9 @@
 @media(min-width:1200px){
   .original-header .header-shell{container-type:inline-size}
   .original-header .image-submenu{--mega-menu-height:min(calc((100cqw - 84px)/3 + 56px),calc(100dvh - var(--original-header-height,260px) - 16px));height:var(--mega-menu-height);max-height:none;max-width:none;margin-inline:0}
-  .original-header .feature-submenu:not([hidden]){grid-template-columns:calc(var(--mega-menu-height) - 56px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:28px}
+  .original-header .submenu-content{height:100%}
+  .original-header .feature-submenu .submenu-content{grid-template-columns:calc(var(--mega-menu-height) - 56px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .original-header .category-submenu .submenu-content{display:block}
   .original-header .feature-submenu .submenu-feature{aspect-ratio:1;min-height:0;height:100%}
   .original-header .image-submenu .submenu-grid{min-height:0;height:100%;overflow:auto}
   .original-header .category-submenu .submenu-grid{grid-template-rows:repeat(3,minmax(90px,1fr))}
@@ -93,7 +95,9 @@
 @media(min-width:1536px){
   .scroll-header .header-shell{container-type:inline-size}
   .scroll-header .image-submenu{--mega-menu-height:min(calc((100cqw - 84px)/3 + 56px),calc(100dvh - var(--original-header-height,260px) - 16px));height:var(--mega-menu-height);max-height:none;max-width:none;margin-inline:0}
-  .scroll-header .feature-submenu:not([hidden]){grid-template-columns:calc(var(--mega-menu-height) - 56px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:28px}
+  .scroll-header .submenu-content{height:100%}
+  .scroll-header .feature-submenu .submenu-content{grid-template-columns:calc(var(--mega-menu-height) - 56px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .scroll-header .category-submenu .submenu-content{display:block}
   .scroll-header .feature-submenu .submenu-feature{aspect-ratio:1;min-height:0;height:100%}
   .scroll-header .image-submenu .submenu-grid{min-height:0;height:100%;overflow:auto}
   .scroll-header .category-submenu .submenu-grid{grid-template-rows:repeat(3,minmax(90px,1fr))}
@@ -103,3 +107,35 @@
 @media(max-width:600px){.site-header .image-submenu .submenu-link{padding:12px 14px}}
 @media(prefers-reduced-motion:reduce){.site-header .nav-row::after,.image-submenu .submenu-link{transition:none}}
 .reduce-motion .site-header .nav-row::after,.reduce-motion .image-submenu .submenu-link{transition:none}
+
+/* Transitions reverse smoothly if a desktop disclosure is interrupted. */
+@media(min-width:1200px){
+  .original-header .image-submenu:not([hidden]){animation:none;opacity:1;transform:none;clip-path:inset(0);transition:opacity .22s ease,transform .22s ease,clip-path .22s ease}
+  .original-header .image-submenu.is-closing:not([hidden]){opacity:0;transform:translateY(-18px);clip-path:inset(0 0 100%);pointer-events:none}
+  @starting-style{.original-header .image-submenu:not([hidden]){opacity:0;transform:translateY(-18px);clip-path:inset(0 0 100%)}}
+}
+@media(prefers-reduced-motion:reduce){.site-header .image-submenu:not([hidden]){transition:none}}
+.reduce-motion .site-header .image-submenu:not([hidden]){transition:none}
+
+/* Scrolling disclosures share one reversible reveal progress. */
+@property --scroll-menu-reveal{syntax:'<number>';inherits:true;initial-value:0}
+@media(min-width:601px){
+  .scroll-header{--scroll-menu-reveal:0;transition:transform .28s ease,visibility 0s .28s,--scroll-menu-reveal .22s ease}
+  .scroll-header.is-visible{transition:transform .28s ease,visibility 0s,--scroll-menu-reveal .22s ease}
+}
+@media(min-width:601px) and (max-width:1535px){
+  .scroll-header:has(.main-navigation.is-open:not(.is-closing)){--scroll-menu-reveal:1}
+  .scroll-header .main-navigation{border:0}
+  .scroll-header .main-navigation.is-open{animation:none;clip-path:inset(0 0 calc(100%*(1 - var(--scroll-menu-reveal))));transform:none;opacity:1}
+  .scroll-header .main-navigation.is-closing{height:var(--scroll-drawer-height);pointer-events:none}
+}
+@media(min-width:1536px){
+  .scroll-header:has(.nav-dropdown.is-open){--scroll-menu-reveal:1}
+  .scroll-header .image-submenu:not([hidden]){animation:none;opacity:1;transform:none;clip-path:inset(0 0 calc(100%*(1 - var(--scroll-menu-reveal))));transition:none}
+  .scroll-header .image-submenu.is-closing:not([hidden]){pointer-events:none}
+}
+
+.scroll-header.is-scroll-exit-static{transition:none!important}
+
+/* Compact drawers retain their top rule without a bottom border. */
+.site-header .main-navigation{border-bottom:0}

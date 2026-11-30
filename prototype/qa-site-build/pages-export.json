@@ -1,7 +1,7 @@
 {
   "base_path": "/DeCocoa/",
   "content_pages": 23,
-  "runtime_resources": 84,
+  "runtime_resources": 83,
   "compatibility_redirects": {
     "/prototype/": "/",
     "/prototype/products/": "/products/",
@@ -36,23 +36,23 @@
     },
     {
       "file": "404.html",
-      "sha256": "dcee92147dedd06675f13d7a95e9e829a855f19571f9b80a9b1e4f99ba873653"
+      "sha256": "049b30375d53950449474b53d8c99374ea48b1f28d03c9cc8baaec48520e0480"
     },
     {
       "file": "accessibility/index.html",
-      "sha256": "7d0faf47890a73493f8623ef4ed226776dc7439369e4d0a2431ed5bc27236ce3"
+      "sha256": "24639f923bf4ce761c5e7a90918fac2227dc01fc65522b7dfbe62f5edddfc224"
     },
     {
       "file": "assets/css/chocolate-history.css",
-      "sha256": "9f67e3cd57e9548d9870f63720ce8d78a5fd2ba7676c5cef8d8de4dba335932f"
+      "sha256": "93a1171a688e4a2c533c09dce092451ae62cedfe6370f1f59067076fee0b8d65"
     },
     {
       "file": "assets/css/components.css",
-      "sha256": "4a59a70b94fdad3e414663412c399badaf46c14de17f01c0da13c61a76257e37"
+      "sha256": "9566981e74d7c81b7d6b52ecc71355bdd064a91d28bb4cb1fe3c00c2aa636c78"
     },
     {
       "file": "assets/css/navigation.css",
-      "sha256": "84bdceb671506b2a6fc4c611d58ed6c57e82bdf7032bc193fed8d488dd48e283"
+      "sha256": "14505563aef125ff67330b0514c0150f13f15dddbbd3603cb072903c5e50a914"
     },
     {
       "file": "assets/fonts/montserrat-1.woff2",
@@ -80,7 +80,7 @@
     },
     {
       "file": "assets/fonts/montserrat.css",
-      "sha256": "9327d40f13768bb975a7fa00c691828933f3d3b953f9821a4aa983c1a50e627e"
+      "sha256": "848d03cba8a55816e86a9a171888bb85fdcd7b9a9df5a348e609a1aa3de64279"
     },
     {
       "file": "assets/icons/fontawesome-free-6.7.2/LICENSE.txt",
@@ -351,10 +351,6 @@
       "sha256": "46aa4f2538544f46aa9abd6627eae5ab132f8184b2feff7b81efad58564178fd"
     },
     {
-      "file": "assets/images/people-at-work.webp",
-      "sha256": "e411970b0ae92e0d1c60d79cc1e89ad05aae08edd8941e12da126989715a3630"
-    },
-    {
       "file": "assets/js/category-motion.js",
       "sha256": "ae030c2fe65b8d20d4c1ad241a72fb1b39e771a0502fa2bac81dabcd2a0668f8"
     },
@@ -380,79 +376,79 @@
     },
     {
       "file": "b2b/index.html",
-      "sha256": "01e41dac610e20a233e404e884865ddcaea0ebe7b5e932ef0a899ad50afcaaed"
+      "sha256": "a2f1d95ce98a5f0b54bf97d44be6791c76ee11485d177984f26cc40fb5c21470"
     },
     {
       "file": "branded-chocolate/index.html",
-      "sha256": "c79624de79c0f0bde7b403bf754a82ac0582af6621a3a9bf6e509dd0fa5da412"
+      "sha256": "38f1489a6ba1ec13cd4a4b812e7ce7205224bf1b68b759a5037620397730f2ae"
     },
     {
       "file": "craft-your-own/index.html",
-      "sha256": "9ffda09543cd96bc47e56107f052ffc8d6deb4ab0635bb59a0719c74dfab95cd"
+      "sha256": "409ecbf001c9ab0bb5762d66698484c39bac32f9ebcb5ef8174a71f2c5f7e1b4"
     },
     {
       "file": "decor/index.html",
-      "sha256": "3fbb059a72f9159a9472dfb75d72e4d95dac57b88f7dcce20c0f158b5195122c"
+      "sha256": "cd0b819dae729b0f4aec4ea427b0c4538b4f12313b5dbe36e33de1d54f7236c0"
     },
     {
       "file": "entertaining/index.html",
-      "sha256": "3aa97e97f7f9cbaec800a99590872035a18b15b42318004a054c0b95394ccd81"
+      "sha256": "f7a1f64c67bf387115790796cf024b30f80ebb67e9ff76c4f04d795f23b0a2a1"
     },
     {
       "file": "experience-center/index.html",
-      "sha256": "aa8b1790d69794f04473953d4b2aba65a3c102a8d4263c8b59ef70b62b3a95cb"
+      "sha256": "f5013109a29de9cea01e1b99788097a20a5e48ae5ce0287d378301ca3d14ce97"
     },
     {
       "file": "fulfillment/index.html",
-      "sha256": "23c4a1f1a7274272d620a42da772eef59e369b1c3f549cafcae3f4c37cbbc334"
+      "sha256": "87f60d900b01117a403e59827e42105dc7243fa92ca1b7238a91d9683a6640bc"
     },
     {
       "file": "fundraising/index.html",
-      "sha256": "a9e1a1c78a8881162c875c304e3252da36bcdc854a5170e7b408c7fda1a2fa9d"
+      "sha256": "cbed714c9c13bd18bc8eb7739f8e2198cece6c174da8ce96784cff1162d89071"
     },
     {
       "file": "gifting/index.html",
-      "sha256": "ccc332a843f7f1b0a0227c4273d7f1dfea2cb504b899fe27f0ffe9d66fa076d5"
+      "sha256": "ec5301ac76ace8e61c6a05e4f1f9e148764ed46b21354294ff98cc4a84e4a539"
     },
     {
       "file": "index.html",
-      "sha256": "9d2e1e0122b764fa415962485b254a928cbf8e57a751e6607a5570c98c4ff00a"
+      "sha256": "e7ee8519aad072e3c2a5c29c281cd27e6c1bde57201322620dfdd50fbcff13e1"
     },
     {
       "file": "lets-talk/index.html",
-      "sha256": "f4c16d714f2550d50681299538abf6c83dad9b2372684fc220439ac624a30dae"
+      "sha256": "9507af69d73e53c373185141957193dffe6873a1e69d6b88b5f4891e34d50480"
     },
     {
       "file": "our-craft/index.html",
-      "sha256": "029028ea6995f4f678c16adf3637ba3a8708a6431732e0dcaec9ce746f448232"
+      "sha256": "44a8bc47324bf046b78c629b63770af022d8f209c3a1206f35d7c02920cbfa68"
     },
     {
       "file": "our-people/index.html",
-      "sha256": "ba568590b1a12f6b2ce60b9285ac722ace20f3d6125585b3788c6a24024deb28"
+      "sha256": "7d4d2fac7f4f04cdd48726e432bc4b210f33f682c2f83153a94438971505167b"
     },
     {
       "file": "our-segments/index.html",
-      "sha256": "d8715b361859d07a6f6dd4ffa7e297358335e706c0a7c66df3bc48662cfeb774"
+      "sha256": "18b09df6262f30b119778c9a1671702574792731b03066adbb328d1858e98179"
     },
     {
       "file": "privacy-policy/index.html",
-      "sha256": "1be17805bb9362e8e12d16f3e9dd443ae635feff515de70e532b12effcc484bc"
+      "sha256": "d0af0977c4452c0e4618745d34a2768b6f050e3923bab81639dde624965726ac"
     },
     {
       "file": "products/chocolate-bar/index.html",
-      "sha256": "2b6eb5c22122c92e824d40b913f017d73e20a51da4500106ca51f5bf364e8fd4"
+      "sha256": "d43ea0d9a70797bb8ae4f826d5fbf57dc6936be2718fe423aee74f4a37417d77"
     },
     {
       "file": "products/chocolate-drizzle/index.html",
-      "sha256": "99fe4f31b226a01831d5bb2ad3e97d070784d27b2a85aa59f3d281187fe55824"
+      "sha256": "06865c45c008111565aac88076f05dc86ec49255469a339e5032909745cdd8e9"
     },
     {
       "file": "products/filled-chocolate/index.html",
-      "sha256": "9d194d76b09bd09f6175e2a59cc4443c54fcb190df0a757ac2165aa4935eb262"
+      "sha256": "9d8ae29dbdd35cb3b68fce06ff2c110ee901981e49811bbaac00008aa88b9c09"
     },
     {
       "file": "products/index.html",
-      "sha256": "860662074186015350e1482c77c2c00993281c5ae826f680b9e23c8ecaacfd74"
+      "sha256": "6408db14c2e8559e4bf8fc080e5b34816ceb601f02cde48f7f7ba2ebf2f7e7aa"
     },
     {
       "file": "prototype/404.html",
@@ -556,19 +552,19 @@
     },
     {
       "file": "script.js",
-      "sha256": "f87c63d9be6e45ef61b5dab654ea42961cf4d7f7b716866f0b17f5af167895d5"
+      "sha256": "9a2d0b5ea2f589d28357e9798869624e8291f9f2cfc0241393cc291d00f7d01a"
     },
     {
       "file": "snacking/index.html",
-      "sha256": "9ac4af0174aadb4ed2f8cb873f9681f0173d55c1ce5c2e8d4b60e8fcfac5c4dd"
+      "sha256": "df9d9562ea041c928e5e499961955767e4f74d485b8eea47bd7873bbd491f4ed"
     },
     {
       "file": "styles.css",
-      "sha256": "b8d0a84f74232095e327453417b6724d57a2ca22899301073d51c709b8cba7d8"
+      "sha256": "f3401a9bc7d95132ac1a95775fd3986ba1fafbe617527f64877f0685f5c8788b"
     },
     {
       "file": "terms-and-conditions/index.html",
-      "sha256": "686fed6b89329dd6817d37869773ff0dba093601020ee0e3b10ebd07cafa6e6a"
+      "sha256": "3dec7bb4bb3511f798ed86fd3e0e71ffdbe3203c9691868e85b10efe7af78711"
     },
     {
       "file": "work-with-us/index.html",

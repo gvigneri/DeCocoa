@@ -43,18 +43,22 @@ function fixture({width = 1600, reduced = false, href = 'https://preview.test/De
     closest(selector) { let parent = this; while(parent){if(selector === '[inert]' && parent.inert)return parent;parent=parent.parent;}return null; }
   }
   const body = new Element('body'), html = new Element('html');
+  function addDropdown(nav, route, link) {
+    const dropdown = nav.append(new Element('dropdown',['nav-dropdown']));
+    const parent = dropdown.append(new Element('parent',['nav-parent'])); parent.href = route;
+    const subToggle = dropdown.append(new Element('submenu-toggle',['submenu-toggle']));
+    const panel = dropdown.append(new Element('panel',['submenu'])); panel.hidden = true;
+    const destination = panel.append(new Element('destination')); destination.href = link;
+    return {dropdown,parent,subToggle,panel,destination};
+  }
   const headers = ['original','scroll'].map((name, index) => {
     const header = body.append(new Element(name, [name+'-header']));
     const brand = header.append(new Element('brand',['brand'])); brand.href = '/';
     const toggle = header.append(new Element('menu-toggle',['menu-toggle']));
     toggle.display = width >= (index ? 1536 : 1200) ? 'none' : 'block';
     const nav = header.append(new Element('nav',['main-navigation']));
-    const dropdown = nav.append(new Element('dropdown',['nav-dropdown']));
-    const parent = dropdown.append(new Element('parent',['nav-parent'])); parent.href = '/products/';
-    const subToggle = dropdown.append(new Element('submenu-toggle',['submenu-toggle']));
-    const panel = dropdown.append(new Element('panel',['submenu'])); panel.hidden = true;
-    const destination = panel.append(new Element('destination')); destination.href = '/products/#tablet';
-    return {header,toggle,nav,dropdown,parent,subToggle,panel,destination};
+    return {header,toggle,nav,...addDropdown(nav,'/products/','/snacking/'),
+      sibling:addDropdown(nav,'/our-people/','/our-people/#our-roots')};
   });
   const contactReason = new Element('contact-reason');
   contactReason.options = [{value:'Partner Brands'},{value:'Our craft'}];
@@ -70,7 +74,10 @@ function fixture({width = 1600, reduced = false, href = 'https://preview.test/De
   const location = new URL(href), redirects = [];
   location.replace = value => redirects.push(value); location.assign = value => redirects.push(value);
   const context = {document,location,URL,URLSearchParams,innerHeight:900,scrollY:0,window:{},
-    history:{replaceState(){},pushState(){}},matchMedia:media,getComputedStyle:element=>({display:element.display || 'block'}),
+    history:{replaceState(){},pushState(){}},matchMedia:media,getComputedStyle:element=>({
+      display:element.display || 'block',
+      getPropertyValue:property=>property==='--scroll-menu-reveal' ? String(element.revealProgress ?? 1) : ''
+    }),
     addEventListener:document.addEventListener,requestAnimationFrame:fn=>fn(),
     setTimeout:fn=>{timers.set(++timer,fn);return timer;},clearTimeout:id=>timers.delete(id),console};
   vm.runInNewContext(source, context);
@@ -89,10 +96,52 @@ assert.equal(d.panel.hidden,true,'leaving the complete trigger/panel closes the 
 d.parent.emit('keydown',{key:'ArrowDown'});
 assert.equal(desktop.document.activeElement,d.destination,'parent ArrowDown opens and enters the submenu');
 desktop.emit('keydown',{key:'Escape'});
-assert.equal(d.panel.hidden,true);assert.equal(desktop.document.activeElement,d.subToggle,'Escape returns focus to the independent toggle');
+assert.equal(d.subToggle.attributes['aria-expanded'],'false');
+assert.equal(d.panel.hidden,false,'desktop panel remains visible for its exit');
+assert.equal(d.panel.inert,true,'the closing desktop panel is immediately noninteractive');
+assert.equal(desktop.document.activeElement,d.subToggle,'Escape returns focus to the independent toggle');
 d.subToggle.emit('click');
+desktop.flush();
+assert.equal(d.panel.inert,false);
+assert.equal(d.panel.hidden,false,'reopening during the exit cancels the pending hide');
 desktop.emit('click',{target:d.destination});assert.equal(d.panel.hidden,false,'clicking inside the panel does not close before navigation');
-desktop.emit('click');assert.equal(d.panel.hidden,true,'outside click closes the disclosure');
+desktop.emit('click');
+assert.equal(d.panel.inert,true);
+desktop.flush();assert.equal(d.panel.hidden,true,'outside click closes the disclosure after the exit');
+
+d.dropdown.emit('pointerenter');
+d.dropdown.emit('pointerleave');
+d.sibling.parent.focus();
+d.sibling.parent.emit('keydown',{key:'ArrowDown'});
+desktop.flush();
+assert.equal(d.panel.hidden,true,'the previous menu finishes closing after a switch');
+assert.equal(d.sibling.panel.hidden,false);
+assert.equal(desktop.document.activeElement,d.sibling.destination,'ArrowDown enters the new submenu after switching');
+
+for (const dismiss of ['Escape','pointerleave']) {
+  const hover=fixture(), first=hover.headers[0], next=first.sibling;
+  first.dropdown.emit('pointerenter');
+  first.dropdown.emit('pointerleave');
+  next.dropdown.emit('pointerenter');
+  if (dismiss==='Escape') hover.emit('keydown',{key:'Escape'});
+  else next.dropdown.emit('pointerleave');
+  hover.flush();
+  assert.equal(next.panel.hidden,true,dismiss+' cancels a pending hover menu with focus outside the header');
+}
+
+const quietDesktop=fixture({reduced:true}), q=quietDesktop.headers[0];
+q.subToggle.emit('click');quietDesktop.emit('click');
+assert.equal(q.panel.hidden,true,'desktop reduced motion hides the panel immediately');
+
+const desktopScroll=fixture(), sticky=desktopScroll.headers[1];
+sticky.subToggle.emit('click');
+desktopScroll.emit('click');
+sticky.header.revealProgress=0.6;
+sticky.header.emit('transitionend',{propertyName:'--scroll-menu-reveal'});
+assert.equal(sticky.panel.hidden,false,'the panel stays visible during its closing animation');
+sticky.header.revealProgress=0;
+sticky.header.emit('transitionend',{propertyName:'--scroll-menu-reveal'});
+assert.equal(sticky.panel.hidden,true,'the panel hides when its closing animation finishes');
 
 const mobile = fixture({width:390}), m = mobile.headers[0];
 m.dropdown.emit('pointerenter');assert.equal(m.panel.hidden,true,'compact menus do not open from hover');
@@ -109,6 +158,23 @@ mobile.flush();assert.equal(m.nav.classList.contains('is-open'),false);assert.eq
 const staticMenu=fixture({width:390,reduced:true}), s=staticMenu.headers[0];
 s.toggle.emit('click');s.subToggle.emit('click');s.subToggle.emit('click');
 assert.equal(s.panel.hidden,true,'reduced motion closes without waiting for an animation');
+for (const reduced of [false,true]) {
+  const tablet=fixture({width:1024,reduced}), scroll=tablet.headers[1];
+  scroll.toggle.emit('click');
+  assert.equal(scroll.nav.classList.contains('is-open'),true,'the scrolling header opens its compact drawer');
+  scroll.toggle.emit('click');
+  assert.equal(scroll.nav.classList.contains('is-closing'),!reduced,'only animated drawers retain a closing state');
+  if (!reduced) {
+    assert.equal(scroll.nav.inert,true,'the closing scrolling drawer immediately releases interaction');
+    scroll.toggle.emit('click');
+    tablet.flush();
+    assert.equal(scroll.nav.classList.contains('is-open'),true,'reopening cancels the pending hide');
+    scroll.toggle.emit('click');
+    scroll.header.revealProgress=0;
+  }
+  tablet.flush();
+  assert.equal(scroll.nav.classList.contains('is-open'),false,'the scrolling drawer finishes closed');
+}
 const topic = fixture({href:'https://preview.test/DeCocoa/lets-talk/?topic=B2B#inquiry'});
 assert.equal(topic.contactReason.value,'Partner Brands','legacy B2B inquiries retain their renamed selection');
 const moved = fixture({href:'https://preview.test/DeCocoa/products/#mixing',capability:true});
